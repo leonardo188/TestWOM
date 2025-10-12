@@ -79,6 +79,7 @@ export default function LoginScreen() {
     try {
       setLoading(true);
       const token = await signInWithGoogle();
+      console.error('Google Sign-In Error:', token);
       if (token) {
         await saveToken(token);
         Alert.alert("Login success!");

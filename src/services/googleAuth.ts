@@ -8,8 +8,8 @@ const jwt = (jwtImport as any).default ?? jwtImport;
 const SECRET_KEY = "Secret-Key-dong";
 
 GoogleSignin.configure({
-  webClientId: '719852790548-35r9lvb3gaos2qor2h32tmq9pavou6fr.apps.googleusercontent.com',
-  offlineAccess: false,
+  webClientId: '719852790548-89at7vs8id4e83nniark8pd46nrpel2n.apps.googleusercontent.com',
+  offlineAccess: true,
   scopes: ['email', 'profile'],
 });
 
@@ -18,19 +18,25 @@ export async function signInWithGoogle() {
   const expired = getExpireTime();
     
   try {
-    await GoogleSignin.hasPlayServices();
-    const userInfo = await GoogleSignin.signIn();
+    await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+    const response = await GoogleSignin.signIn();
 
-    console.log('User Info:', userInfo);
+    const user = (response as any).user || (response as any).data?.user || response;
+
+
+    console.log('User Info:', user);
     const payload = {
-      email: userInfo.data?.user.email,
+      email: user.email,
       iat: now,
       exp: expired,
     };
 
-    await AsyncStorage.setItem('user', JSON.stringify(userInfo));
-    return await jwt.sign(payload, SECRET_KEY, { alg: "HS256" });
+    await AsyncStorage.setItem('user', JSON.stringify(user));
 
+    const token = await jwt.sign(payload, SECRET_KEY, { alg: 'HS256' });
+    await AsyncStorage.setItem('token', token);
+
+    return token;
   } catch (error: any) {
     if (error.code === statusCodes.SIGN_IN_CANCELLED) {
       console.log('User cancelled the login');
